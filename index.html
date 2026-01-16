@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administración - Reportes Riobamba</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f5f5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 36px;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 5px;
+    }
+
+    .stat-card .label {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .controls {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls input,
+    .controls select {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .controls button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-success {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #45a049;
+    }
+
+    .btn-danger {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #da190b;
+    }
+
+    .table-container {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f5f5f5;
+    }
+
+    th {
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 2px solid #ddd;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    tr:hover {
+      background: #f9f9f9;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .badge-pendiente {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .badge-proceso {
+      background: #cce5ff;
+      color: #004085;
+    }
+
+    .badge-resuelto {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .badge-rechazado {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .btn-icon {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .btn-view {
+      background: #2196F3;
+      color: white;
+    }
+
+    .btn-edit {
+      background: #ff9800;
+      color: white;
+    }
+
+    .btn-delete {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-icon:hover {
+      opacity: 0.8;
+      transform: scale(1.05);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-header {
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .modal-header h2 {
+      color: #333;
+      font-size: 22px;
+    }
+
+    .close {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #aaa;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: #000;
+    }
+
+    .detail-row {
+      margin-bottom: 15px;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 5px;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .detail-value {
+      color: #333;
+      font-size: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      th, td {
+        padding: 10px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🛡️ Panel de Administración</h1>
+    <p>Gestión de Reportes - Control Territorial Riobamba</p>
+  </div>
+
+  <div class="container">
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="number" id="totalReportes">0</div>
+        <div class="label">Total Reportes</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="reportesPendientes">0</div>
+        <div class="label">Pendientes</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="reportesProceso">0</div>
+        <div class="label">En Proceso</div>
+      </div>
+      <div class="stat-card">
+        <div class="number" id="reportesResueltos">0</div>
+        <div class="label">Resueltos</div>
+      </div>
+    </div>
+
+    <!-- Controles -->
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="🔍 Buscar por nombre, clave catastral..." style="flex: 1; min-width: 250px;">
+      
+      <select id="filterEstado">
+        <option value="">Todos los estados</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="En Proceso">En Proceso</option>
+        <option value="Resuelto">Resuelto</option>
+        <option value="Rechazado">Rechazado</option>
+      </select>
+
+      <select id="filterTipo">
+        <option value="">Todos los tipos</option>
+        <option value="Proceso constructivo no autorizado">No autorizado</option>
+        <option value="Proceso constructivo con diferentes características de la zonificación">Diferentes características</option>
+        <option value="Afectación por el proceso constructivo">Afectación</option>
+        <option value="Impacto ambiental y limpieza">Impacto ambiental</option>
+        <option value="Seguridad y Señalización">Seguridad</option>
+        <option value="Otros">Otros</option>
+      </select>
+
+      <button class="btn-primary" onclick="cargarReportes()">🔄 Actualizar</button>
+      <button class="btn-success" onclick="exportarCSV()">📥 Exportar CSV</button>
+    </div>
+
+    <!-- Tabla de reportes -->
+    <div class="table-container">
+      <div id="loadingState" class="loading">
+        Cargando reportes...
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="empty-state-icon">📭</div>
+        <h3>No hay reportes</h3>
+        <p>No se encontraron reportes con los filtros seleccionados</p>
+      </div>
+
+      <table id="reportesTable" style="display: none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Fecha</th>
+            <th>Nombre</th>
+            <th>Tipo de Problema</th>
+            <th>Clave Catastral</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="reportesBody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal Ver Detalles -->
+  <div id="modalVer" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="cerrarModal('modalVer')">&times;</span>
+      <div class="modal-header">
+        <h2>📋 Detalles del Reporte</h2>
+      </div>
+      <div id="detallesReporte"></div>
+    </div>
+  </div>
+
+  <!-- Modal Editar Estado -->
+  <div id="modalEditar" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="cerrarModal('modalEditar')">&times;</span>
+      <div class="modal-header">
+        <h2>✏️ Editar Estado del Reporte</h2>
+      </div>
+      <div class="form-group">
+        <label>Estado:</label>
+        <select id="editEstado">
+          <option value="Pendiente">Pendiente</option>
+          <option value="En Proceso">En Proceso</option>
+          <option value="Resuelto">Resuelto</option>
+          <option value="Rechazado">Rechazado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Notas (opcional):</label>
+        <textarea id="editNotas" rows="4" placeholder="Agregar notas sobre la gestión del reporte..."></textarea>
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button class="btn-success" onclick="guardarEstado()" style="flex: 1;">💾 Guardar</button>
+        <button class="btn-primary" onclick="cerrarModal('modalEditar')" style="flex: 1;">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      url: 'https://mdgyhowtzikqjoukdozh.supabase.co',
+      key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1kZ3lob3d0emlrcWpvdWtkb3poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4NDgwOTQsImV4cCI6MjA4MTQyNDA5NH0.Oj9rQjj_BG0r_HhNX7Nga-vjL2N7ARPaESbjPnIW0ms'
+    };
+
+    let reportes = [];
+    let reporteEditando = null;
+
+    async function cargarReportes() {
+      try {
+        document.getElementById('loadingState').style.display = 'block';
+        document.getElementById('reportesTable').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'none';
+
+        const response = await fetch(
+          `${CONFIG.url}/rest/v1/reportes?select=*&order=fecha_reporte.desc`,
+          {
+            headers: {
+              'apikey': CONFIG.key,
+              'Authorization': `Bearer ${CONFIG.key}`
+            }
+          }
+        );
+
+        reportes = await response.json();
+        
+        actualizarEstadisticas();
+        filtrarYMostrar();
+
+        document.getElementById('loadingState').style.display = 'none';
+
+      } catch (error) {
+        console.error('Error cargando reportes:', error);
+        alert('Error al cargar los reportes');
+      }
+    }
+
+    function actualizarEstadisticas() {
+      document.getElementById('totalReportes').textContent = reportes.length;
+      document.getElementById('reportesPendientes').textContent = 
+        reportes.filter(r => r.estado === 'Pendiente').length;
+      document.getElementById('reportesProceso').textContent = 
+        reportes.filter(r => r.estado === 'En Proceso').length;
+      document.getElementById('reportesResueltos').textContent = 
+        reportes.filter(r => r.estado === 'Resuelto').length;
+    }
+
+    function filtrarYMostrar() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const filterEstado = document.getElementById('filterEstado').value;
+      const filterTipo = document.getElementById('filterTipo').value;
+
+      let filtered = reportes.filter(r => {
+        const matchSearch = !searchTerm || 
+          r.nombre.toLowerCase().includes(searchTerm) ||
+          (r.clave_catastral && r.clave_catastral.toLowerCase().includes(searchTerm)) ||
+          r.tipo_problema.toLowerCase().includes(searchTerm);
+        
+        const matchEstado = !filterEstado || r.estado === filterEstado;
+        const matchTipo = !filterTipo || r.tipo_problema === filterTipo;
+
+        return matchSearch && matchEstado && matchTipo;
+      });
+
+      mostrarReportes(filtered);
+    }
+
+    function mostrarReportes(data) {
+      const tbody = document.getElementById('reportesBody');
+      
+      if (data.length === 0) {
+        document.getElementById('reportesTable').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('reportesTable').style.display = 'table';
+      document.getElementById('emptyState').style.display = 'none';
+
+      tbody.innerHTML = data.map(r => `
+        <tr>
+          <td><strong>#${r.id}</strong></td>
+          <td>${formatearFecha(r.fecha_reporte)}</td>
+          <td>${r.nombre}</td>
+          <td>${r.tipo_problema}</td>
+          <td>${r.clave_catastral || '<em>N/A</em>'}</td>
+          <td><span class="badge ${getBadgeClass(r.estado)}">${r.estado}</span></td>
+          <td>
+            <div class="actions">
+              <button class="btn-icon btn-view" onclick="verDetalles(${r.id})" title="Ver detalles">👁️</button>
+              <button class="btn-icon btn-edit" onclick="editarEstado(${r.id})" title="Editar estado">✏️</button>
+              <button class="btn-icon btn-delete" onclick="eliminarReporte(${r.id})" title="Eliminar">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function formatearFecha(fecha) {
+      return new Date(fecha).toLocaleString('es-EC', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getBadgeClass(estado) {
+      const map = {
+        'Pendiente': 'badge-pendiente',
+        'En Proceso': 'badge-proceso',
+        'Resuelto': 'badge-resuelto',
+        'Rechazado': 'badge-rechazado'
+      };
+      return map[estado] || 'badge-pendiente';
+    }
+
+    function verDetalles(id) {
+      const reporte = reportes.find(r => r.id === id);
+      if (!reporte) return;
+
+      const html = `
+        <div class="detail-row">
+          <div class="detail-label">ID del Reporte</div>
+          <div class="detail-value">#${reporte.id}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Fecha de Reporte</div>
+          <div class="detail-value">${formatearFecha(reporte.fecha_reporte)}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Reportado por</div>
+          <div class="detail-value">${reporte.nombre}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Tipo de Problema</div>
+          <div class="detail-value">${reporte.tipo_problema}</div>
+        </div>
+        ${reporte.clave_catastral ? `
+        <div class="detail-row">
+          <div class="detail-label">Clave Catastral</div>
+          <div class="detail-value"><code>${reporte.clave_catastral}</code></div>
+        </div>
+        ` : ''}
+        <div class="detail-row">
+          <div class="detail-label">Ubicación</div>
+          <div class="detail-value">
+            Latitud: ${reporte.latitud || 'N/A'}<br>
+            Longitud: ${reporte.longitud || 'N/A'}
+            ${reporte.latitud && reporte.longitud ? `<br><a href="https://www.google.com/maps?q=${reporte.latitud},${reporte.longitud}" target="_blank" style="color: #667eea;">📍 Ver en Google Maps</a>` : ''}
+          </div>
+        </div>
+        ${reporte.comentarios ? `
+        <div class="detail-row">
+          <div class="detail-label">Comentarios</div>
+          <div class="detail-value">${reporte.comentarios}</div>
+        </div>
+        ` : ''}
+        <div class="detail-row">
+          <div class="detail-label">Estado</div>
+          <div class="detail-value"><span class="badge ${getBadgeClass(reporte.estado)}">${reporte.estado}</span></div>
+        </div>
+      `;
+
+      document.getElementById('detallesReporte').innerHTML = html;
+      document.getElementById('modalVer').classList.add('active');
+    }
+
+    function editarEstado(id) {
+      reporteEditando = reportes.find(r => r.id === id);
+      if (!reporteEditando) return;
+
+      document.getElementById('editEstado').value = reporteEditando.estado;
+      document.getElementById('editNotas').value = '';
+      document.getElementById('modalEditar').classList.add('active');
+    }
+
+    async function guardarEstado() {
+      if (!reporteEditando) return;
+
+      const nuevoEstado = document.getElementById('editEstado').value;
+      const notas = document.getElementById('editNotas').value;
+
+      try {
+        const response = await fetch(
+          `${CONFIG.url}/rest/v1/reportes?id=eq.${reporteEditando.id}`,
+          {
+            method: 'PATCH',
+            headers: {
+              'apikey': CONFIG.key,
+              'Authorization': `Bearer ${CONFIG.key}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              estado: nuevoEstado
+            })
+          }
+        );
+
+        if (response.ok) {
+          alert('✅ Estado actualizado correctamente');
+          cerrarModal('modalEditar');
+          cargarReportes();
+        } else {
+          throw new Error('Error al actualizar');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Error al actualizar el estado');
+      }
+    }
+
+    async function eliminarReporte(id) {
+      if (!confirm('¿Estás seguro de que deseas eliminar este reporte? Esta acción no se puede deshacer.')) {
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${CONFIG.url}/rest/v1/reportes?id=eq.${id}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'apikey': CONFIG.key,
+              'Authorization': `Bearer ${CONFIG.key}`
+            }
+          }
+        );
+
+        if (response.ok) {
+          alert('✅ Reporte eliminado correctamente');
+          cargarReportes();
+        } else {
+          throw new Error('Error al eliminar');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('❌ Error al eliminar el reporte');
+      }
+    }
+
+    function cerrarModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    function exportarCSV() {
+      const csv = [
+        ['ID', 'Fecha', 'Nombre', 'Tipo', 'Clave Catastral', 'Estado', 'Latitud', 'Longitud', 'Comentarios'],
+        ...reportes.map(r => [
+          r.id,
+          formatearFecha(r.fecha_reporte),
+          r.nombre,
+          r.tipo_problema,
+          r.clave_catastral || '',
+          r.estado,
+          r.latitud || '',
+          r.longitud || '',
+          r.comentarios || ''
+        ])
+      ];
+
+      const csvContent = csv.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `reportes_${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+    }
+
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', filtrarYMostrar);
+    document.getElementById('filterEstado').addEventListener('change', filtrarYMostrar);
+    document.getElementById('filterTipo').addEventListener('change', filtrarYMostrar);
+
+    // Cerrar modales al hacer clic fuera
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal')) {
+        event.target.classList.remove('active');
+      }
+    }
+
+    // Cargar al inicio
+    cargarReportes();
+  </script>
+</body>
+</html>
